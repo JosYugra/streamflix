@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Propuesta académica de un sistema de recomendación personalizado para StreamFlix.">
+  <title>StreamFlix | Recomendador inteligente</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: #111722;
+      --panel-2: #182131;
+      --line: rgba(255,255,255,.10);
+      --text: #f5f7fb;
+      --muted: #9ba8ba;
+      --accent: #ff405c;
+      --accent-2: #ff9a3c;
+      --cyan: #64d8ff;
+      --green: #60dda5;
+      --shadow: 0 24px 60px rgba(0,0,0,.32);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .container { width: min(1180px, calc(100% - 40px)); margin: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(8,11,18,.86); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; gap: 28px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: -.04em; font-size: 1.15rem; }
+    .brand-mark { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: white; background: linear-gradient(135deg, var(--accent), #8d3dff); box-shadow: 0 6px 18px rgba(255,64,92,.28); }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 20px; color: var(--muted); font-size: .92rem; }
+    .nav-links a:hover, .nav-links a.active { color: white; }
+    .nav-spacer { flex: 1; }
+    .search { position: relative; width: min(270px, 28vw); }
+    .search input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--line); border-radius: 999px; color: white; background: #121a27; outline: none; }
+    .search input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(100,216,255,.12); }
+    .search-icon { position: absolute; left: 13px; top: 8px; color: var(--muted); }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #2d4768, #9a4d74); font-weight: 800; font-size: .85rem; }
+    .hero { min-height: 500px; display: grid; align-items: end; position: relative; overflow: hidden; background: radial-gradient(circle at 70% 25%, rgba(255,64,92,.22), transparent 35%), linear-gradient(90deg, #080b12 10%, rgba(8,11,18,.88) 42%, rgba(8,11,18,.18) 100%), linear-gradient(120deg, #161e31, #241420 55%, #0e141f); }
+    .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 75% 45%, rgba(255,154,60,.19), transparent 22%), linear-gradient(0deg, var(--bg), transparent 36%); }
+    .hero-content { position: relative; z-index: 1; padding: 86px 0 72px; max-width: 600px; }
+    .eyebrow { color: var(--accent-2); text-transform: uppercase; font-size: .74rem; font-weight: 900; letter-spacing: .15em; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(2.4rem, 6vw, 5.2rem); line-height: .98; letter-spacing: -.065em; margin: 14px 0 20px; }
+    .hero p { color: #d6dce5; max-width: 550px; font-size: 1.05rem; }
+    .hero-meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; margin: 24px 0; }
+    .pill { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; background: rgba(255,255,255,.05); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 10px; padding: 12px 17px; color: white; font-weight: 800; transition: transform .2s, filter .2s; }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #ff6a3d); box-shadow: 0 10px 24px rgba(255,64,92,.23); }
+    .btn-ghost { background: rgba(255,255,255,.08); border: 1px solid var(--line); }
+    .section { padding: 72px 0; }
+    .section.alt { background: #0c111b; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 24px; }
+    .section-head h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.5rem); letter-spacing: -.045em; }
+    .section-head p { margin: 6px 0 0; color: var(--muted); max-width: 680px; }
+    .kicker { color: var(--cyan); font-size: .75rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card { background: linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.025)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+    .stat { min-height: 130px; }
+    .stat-number { font-size: 2rem; line-height: 1; font-weight: 900; letter-spacing: -.06em; }
+    .stat-label { color: var(--muted); font-size: .85rem; margin-top: 12px; }
+    .stat-note { color: var(--green); font-size: .75rem; margin-top: 8px; }
+    .movie-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    .movie-card { min-width: 0; }
+    .poster { aspect-ratio: 2 / 2.85; border-radius: 12px; overflow: hidden; display: flex; align-items: end; padding: 13px; position: relative; background: var(--poster, linear-gradient(135deg,#263759,#9a334f)); box-shadow: 0 14px 22px rgba(0,0,0,.2); }
+    .poster::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.78), transparent 60%); }
+    .poster-title { position: relative; font-size: .95rem; font-weight: 900; line-height: 1.1; }
+    .poster-code { position: absolute; top: 12px; right: 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 99px; padding: 2px 7px; font-size: .65rem; background: rgba(0,0,0,.22); }
+    .movie-info { padding-top: 10px; }
+    .movie-info h3 { font-size: .94rem; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .movie-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .76rem; }
+    .stars { color: #ffd166; }
+    .demo-wrap { display: grid; grid-template-columns: 310px 1fr; gap: 22px; align-items: start; }
+    .controls { position: sticky; top: 94px; }
+    .control-group { margin-bottom: 18px; }
+    .control-group label { display: block; color: #dbe3ef; font-weight: 700; font-size: .85rem; margin-bottom: 7px; }
+    .control-group input, .control-group select { width: 100%; padding: 11px 12px; color: white; background: #0c121d; border: 1px solid var(--line); border-radius: 9px; outline: none; }
+    .control-group input[type=range] { padding: 0; accent-color: var(--accent); }
+    .genre-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .genre { border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; background: #0c121d; color: var(--muted); font-size: .76rem; }
+    .genre.selected { color: white; border-color: var(--accent); background: rgba(255,64,92,.16); }
+    .recommendation-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+    .confidence { color: var(--green); font-weight: 800; font-size: .9rem; }
+    .recommendations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .rec-card { border: 1px solid var(--line); border-radius: 13px; padding: 10px; background: #101824; }
+    .rec-card .poster { aspect-ratio: 2 / 2.85; padding: 10px; }
+    .rec-card .poster-title { display: none; }
+    .rec-title { color: var(--text); font-size: .88rem; line-height: 1.2; margin: 10px 0 4px; min-height: 2.1em; }
+    .rec-reason { color: var(--muted); font-size: .73rem; margin-top: 7px; min-height: 34px; }
+    .score-line { height: 5px; border-radius: 5px; background: #293344; margin-top: 9px; overflow: hidden; }
+    .score-line span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .trace { margin-top: 18px; padding: 14px; border-radius: 12px; background: #0b111b; border: 1px dashed rgba(100,216,255,.28); color: #c9d6e5; font-size: .82rem; }
+    .trace strong { color: var(--cyan); }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: stretch; }
+    .flow-step { position: relative; padding: 17px 14px; background: #101824; border: 1px solid var(--line); border-radius: 13px; }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 42%; z-index: 1; color: var(--accent); font-size: 1.3rem; }
+    .flow-num { color: var(--accent); font-weight: 900; font-size: .8rem; }
+    .flow-step h3 { font-size: .94rem; margin: 8px 0 5px; }
+    .flow-step p { color: var(--muted); font-size: .78rem; margin: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: .88rem; }
+    th { background: #151e2c; color: #dce5f2; }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    .check { color: var(--green); font-weight: 900; }
+    .faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+    .faq summary { cursor: pointer; font-weight: 800; color: #e8edf5; }
+    .faq p { margin: 12px 0 2px; color: var(--muted); max-width: 900px; }
+    .survey { display: grid; grid-template-columns: 1fr .8fr; gap: 22px; align-items: start; }
+    .rating { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 18px; }
+    .rating button { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: #0d1420; color: var(--muted); }
+    .rating button.selected, .rating button:hover { color: white; border-color: var(--accent); background: var(--accent); }
+    .result-box { min-height: 160px; display: grid; place-items: center; text-align: center; background: radial-gradient(circle at top, rgba(96,221,165,.12), transparent 60%), #101824; }
+    .result-box strong { display: block; font-size: 2.8rem; color: var(--green); line-height: 1; }
+    .small { color: var(--muted); font-size: .78rem; }
+    .footer { padding: 34px 0 45px; color: var(--muted); border-top: 1px solid var(--line); font-size: .83rem; }
+    .footer-line { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .tag { display: inline-flex; border-radius: 7px; padding: 4px 7px; color: #dce5f2; background: rgba(100,216,255,.11); border: 1px solid rgba(100,216,255,.2); font-size: .72rem; }
+    .tmdb-connect { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; margin-bottom: 22px; background: linear-gradient(120deg, rgba(100,216,255,.08), rgba(255,64,92,.06)); }
+    .tmdb-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tmdb-form input { min-width: min(340px, 100%); flex: 1; padding: 11px 12px; color: white; background: #0c121d; border: 1px solid var(--line); border-radius: 9px; outline: none; }
+    .status { color: var(--muted); font-size: .78rem; margin-top: 8px; }
+    .status.ok { color: var(--green); }
+    .status.error { color: #ff8d9d; }
+    .movie-card[data-movie-id], .rec-card[data-movie-id] { cursor: pointer; }
+    .movie-card[data-movie-id] .poster, .rec-card[data-movie-id] .poster { transition: transform .2s, filter .2s; }
+    .movie-card[data-movie-id]:hover .poster, .rec-card[data-movie-id]:hover .poster { transform: translateY(-4px); filter: brightness(1.12); }
+    .poster-play { position: absolute; top: 10px; left: 10px; padding: 4px 7px; border-radius: 999px; color: white; background: rgba(255,64,92,.9); font-size: .64rem; font-weight: 900; opacity: .92; }
+    .modal[hidden] { display: none; }
+    .modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.78); backdrop-filter: blur(6px); }
+    .modal-card { position: relative; z-index: 1; width: min(860px, 100%); padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #101824; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+    .modal-close { position: absolute; top: 8px; right: 10px; z-index: 2; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; color: white; background: rgba(0,0,0,.5); font-size: 1.3rem; }
+    .trailer-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #05070b; }
+    .trailer-status { display: grid; place-items: center; min-height: 220px; color: var(--muted); text-align: center; }
+    .related-title { margin: 20px 0 10px; font-size: 1rem; }
+    .related-row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-color: var(--accent) #1b2433; }
+    .related-card { flex: 0 0 132px; cursor: pointer; }
+    .related-card .poster { aspect-ratio: 2 / 2.85; padding: 8px; }
+    .related-card .poster-title { display: none; }
+    .related-card h4 { margin: 7px 0 0; font-size: .76rem; line-height: 1.2; color: var(--text); }
+    @media (max-width: 980px) { .movie-row { grid-template-columns: repeat(3, 1fr); } .flow { grid-template-columns: repeat(2, 1fr); } .flow-step:not(:last-child)::after { display: none; } }
+    @media (max-width: 760px) { .container { width: min(100% - 26px, 620px); } .nav { gap: 12px; } .nav-links { display: none; } .search { width: 150px; } .hero-content { padding: 70px 0 54px; } .grid-4, .grid-3, .grid-2, .survey, .demo-wrap { grid-template-columns: 1fr; } .controls { position: static; } .recommendations { grid-template-columns: repeat(2, 1fr); } .movie-row { grid-template-columns: repeat(2, 1fr); } .section { padding: 52px 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label="StreamFlix inicio"><span class="brand-mark">S</span>stream<span>flix</span></a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="active" href="#inicio">Inicio</a>
+        <a href="#recomendador">Para ti</a>
+        <a href="#evidencia">Evidencia</a>
+        <a href="#propuesta">Propuesta</a>
+      </nav>
+      <div class="nav-spacer"></div>
+      <label class="search" aria-label="Buscar película"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Buscar títulos..." autocomplete="off"></label>
+      <div class="avatar" title="Usuario de demostración">VR</div>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="container hero-content">
+        <div class="eyebrow">Sistema de recomendación inteligente</div>
+        <h1>Historias elegidas para ti.</h1>
+        <p>Propuesta de solución para StreamFlix: combinar historial de calificaciones, características de películas y un árbol de decisión para transformar un catálogo general en una experiencia personalizada.</p>
+        <div class="hero-meta"><span class="pill">IA aplicada</span><span class="pill">Árbol de decisión</span><span class="pill">Validación cruzada</span><span class="pill">Demo académica</span></div>
+        <div class="actions"><a class="btn btn-primary" href="#recomendador">Probar recomendador</a><a class="btn btn-ghost" href="#propuesta">Ver propuesta</a></div>
+      </div>
+    </section>
+
+    <section id="evidencia" class="section">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Datos del prototipo</div><h2>La evidencia detrás de la experiencia</h2><p>Resultados obtenidos al ejecutar el notebook con el archivo archive.zip del proyecto.</p></div><span class="tag">MovieLens + metadata</span></div>
+        <div class="grid-4">
+          <article class="card stat"><div class="stat-number">100,004</div><div class="stat-label">Calificaciones procesadas</div><div class="stat-note">Datos preparados</div></article>
+          <article class="card stat"><div class="stat-number">66.61%</div><div class="stat-label">Accuracy en prueba</div><div class="stat-note">Hold-out 20%</div></article>
+          <article class="card stat"><div class="stat-number">70.93%</div><div class="stat-label">ROC-AUC en cross-validation</div><div class="stat-note">5 particiones estratificadas</div></article>
+          <article class="card stat"><div class="stat-number">20</div><div class="stat-label">Géneros codificados</div><div class="stat-note">MultiLabelBinarizer</div></article>
+        </div>
+        <div class="grid-3" style="margin-top:16px">
+          <article class="card"><span class="tag">Clasificación</span><h3 style="margin:14px 0 7px">¿Qué predice?</h3><p class="small">La probabilidad de que una calificación sea positiva: clase 1 si <code>rating ≥ 4.0</code> y clase 0 en caso contrario.</p></article>
+          <article class="card"><span class="tag">Variables</span><h3 style="margin:14px 0 7px">¿Con qué información?</h3><p class="small">Usuario, duración, popularidad, valoración media, año de estreno y géneros de la película.</p></article>
+          <article class="card"><span class="tag">Resultado</span><h3 style="margin:14px 0 7px">¿Cómo se evalúa?</h3><p class="small">Accuracy, precision, recall, F1, ROC-AUC, matriz de confusión y validación cruzada.</p></article>
+        </div>
+        <div class="grid-3" style="margin-top:16px">
+          <article class="card"><span class="tag">Patrón</span><h3 style="margin:14px 0 7px">Clases relativamente equilibradas</h3><p class="small">El conjunto preparado contiene 51.57% de calificaciones positivas y 48.44% no positivas. La estratificación conserva esta proporción en entrenamiento y prueba.</p></article>
+          <article class="card"><span class="tag">Correlación a explorar</span><h3 style="margin:14px 0 7px">Calidad percibida</h3><p class="small">La valoración media y la popularidad pueden aportar señales útiles junto con el género. Se usan como variables predictoras, no como prueba de causalidad.</p></article>
+          <article class="card"><span class="tag">Riesgo</span><h3 style="margin:14px 0 7px">Nuevos usuarios</h3><p class="small">El problema de cold start se aborda con contenido y popularidad iniciales; después, las calificaciones del usuario permiten personalizar el perfil.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Catálogo de ejemplo</div><h2>Películas para descubrir</h2><p>Tarjetas visuales inspiradas en una plataforma de streaming. Puedes cargar portadas y títulos reales desde TMDB.</p></div></div>
+        <div class="card tmdb-connect">
+          <div><span class="tag">TMDB API v3</span><h3 style="margin:12px 0 5px">Cargar contenido real</h3><p class="small" style="margin:0">La clave está protegida en la API Java local; el navegador nunca la recibe.</p><div id="tmdbStatus" class="status">Sin conexión: se muestran datos locales de ejemplo.</div></div>
+          <div><p class="small" style="margin:0">Contenido actualizado automáticamente al abrir la página.</p><p class="small" style="margin:8px 0 0">Este producto utiliza la API de TMDB, pero no está respaldado ni certificado por TMDB.</p></div>
+        </div>
+        <div id="catalog" class="movie-row"></div>
+      </div>
+    </section>
+
+    <section id="recomendador" class="section">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Demostración interactiva</div><h2>Tu próxima película</h2><p>Modifica el perfil y observa cómo el sistema combina preferencias de género, valoración y reglas explicables del árbol.</p></div></div>
+        <div class="demo-wrap">
+          <aside class="card controls">
+            <div class="control-group"><label for="userId">Usuario</label><input id="userId" type="number" min="1" max="999" value="1"></div>
+            <div class="control-group"><label for="runtime">Duración preferida: <strong id="runtimeValue">120</strong> min</label><input id="runtime" type="range" min="70" max="180" value="120"></div>
+            <div class="control-group"><label for="minRating">Valoración mínima: <strong id="ratingValue">7.0</strong></label><input id="minRating" type="range" min="5" max="9" step=".1" value="7"></div>
+            <div class="control-group"><label>Géneros que te interesan</label><div class="genre-list" id="genres"></div></div>
+            <button type="button" class="btn btn-primary" style="width:100%" id="recommendBtn">Actualizar recomendaciones</button>
+            <div id="recommendStatus" class="small" style="margin-top:8px" aria-live="polite"></div>
+            <div id="modelStatus" class="small" style="margin-top:12px">Modelo IA: esperando la API Python...</div>
+            <p class="small" style="margin:12px 0 0">La interfaz consulta el modelo entrenado mediante la API Python en el puerto 8090 y utiliza TMDB para el catálogo y los tráilers.</p>
+          </aside>
+          <div>
+            <div class="recommendation-top"><div><h3 style="margin:0 0 4px">Recomendado para el perfil <span id="profileName">#1</span></h3><span class="small">Ordenado por una puntuación híbrida de preferencia y contenido</span></div><div class="confidence" id="confidence">Confianza 72%</div></div>
+            <div id="recommendations" class="recommendations"></div>
+            <div class="trace" id="trace"><strong>Ruta explicable:</strong> selecciona preferencias para ver cómo avanza la función recursiva por la estructura de decisión.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="propuesta" class="section alt">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Propuesta de solución</div><h2>Del historial a la recomendación</h2><p>Arquitectura planteada para responder al caso práctico y mantener separadas la interfaz, el modelo y los datos.</p></div></div>
+        <div class="flow">
+          <article class="flow-step"><div class="flow-num">01 / DATOS</div><h3>Recolectar</h3><p>Ratings, usuarios, películas, géneros, año, duración y popularidad.</p></article>
+          <article class="flow-step"><div class="flow-num">02 / PREPARAR</div><h3>Limpiar y unir</h3><p>Normalizar IDs, tratar faltantes y conectar ratings con metadata.</p></article>
+          <article class="flow-step"><div class="flow-num">03 / APRENDER</div><h3>Entrenar árbol</h3><p>Clasificar preferencia positiva con preprocesamiento dentro del pipeline.</p></article>
+          <article class="flow-step"><div class="flow-num">04 / RECOMENDAR</div><h3>Ordenar catálogo</h3><p>Combinar probabilidad, similitud de contenido y diversidad.</p></article>
+          <article class="flow-step"><div class="flow-num">05 / MEDIR</div><h3>Retroalimentar</h3><p>Calificaciones y encuestas actualizan el perfil del usuario.</p></article>
+        </div>
+        <div class="grid-2" style="margin-top:18px">
+          <article class="card"><h3>Recursividad aplicada</h3><p class="small">La navegación por un árbol de reglas puede implementarse con una función recursiva: recibe un nodo, evalúa la condición y continúa hacia el hijo izquierdo o derecho hasta llegar a una hoja. En esta demo, la misma idea genera la ruta explicable que acompaña cada recomendación.</p><div class="trace" style="margin-top:12px"><code>evaluar(nodo, perfil) → evaluar(hijo, perfil) → hoja</code></div></article>
+          <article class="card"><h3>Puente con Java</h3><p class="small">El notebook sirve como prototipo y evidencia de rendimiento. Para el entregable del curso, la interfaz HTML puede consumir un servicio Java/Spring Boot que cargue el modelo equivalente, consulte la base de datos y responda con recomendaciones en JSON.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><span class="tag">HTML/CSS/JS</span><span class="tag">Java API</span><span class="tag">Base de datos</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Validación y comparación</div><h2>Cómo demostrar la factibilidad</h2><p>Los valores del modelo provienen del prototipo; satisfacción y tiempo de visualización deben medirse con un piloto A/B.</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Indicador</th><th>Sistema actual</th><th>Propuesta StreamFlix</th><th>Cómo se obtiene</th></tr></thead>
+            <tbody>
+              <tr><td>Personalización</td><td>Ranking general</td><td class="check">Perfil + contenido + modelo</td><td>Comparar diversidad y relevancia por usuario</td></tr>
+              <tr><td>Accuracy de clasificación</td><td>No disponible</td><td class="check">66.61% en prueba</td><td>Hold-out estratificado 20%</td></tr>
+              <tr><td>ROC-AUC</td><td>No disponible</td><td class="check">70.93% en CV</td><td>StratifiedKFold de 5 particiones</td></tr>
+              <tr><td>Satisfacción</td><td>Medir línea base</td><td>Meta: aumentar valoración media</td><td>Encuesta de 1 a 5 + rating observado</td></tr>
+              <tr><td>Tiempo de visualización</td><td>Medir línea base</td><td>Meta: aumentar minutos relevantes</td><td>Minutos vistos, finalización y abandono</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-3" style="margin-top:18px">
+          <article class="card"><h3>Infraestructura</h3><p class="small">API Java, servicio de inferencia, base de datos de usuarios y catálogo, almacenamiento de eventos, caché de recomendaciones y monitoreo.</p></article>
+          <article class="card"><h3>Costos referenciales</h3><p class="small">Para un piloto: servidor de aplicación, base de datos administrada, almacenamiento y observabilidad. El monto final depende de usuarios, región y proveedor.</p></article>
+          <article class="card"><h3>Escalabilidad</h3><p class="small">Separar entrenamiento batch de inferencia online, cachear resultados y reentrenar con una frecuencia definida según el volumen de nuevas calificaciones.</p></article>
+        </div>
+        <div class="grid-2" style="margin-top:18px">
+          <article class="card"><span class="tag">Referentes del sector</span><h3 style="margin:14px 0 7px">Casos de éxito que orientan la propuesta</h3><p class="small"><strong>Netflix:</strong> combina historial, contexto y contenido para ordenar su catálogo. <strong>YouTube:</strong> personaliza el feed con señales de interacción. <strong>Spotify:</strong> mezcla preferencias, similitud de contenido y comportamiento de escucha. StreamFlix toma estas ideas como referencia conceptual, sin afirmar que este prototipo replique sus sistemas internos.</p></article>
+          <article class="card"><span class="tag">Supuesto académico</span><h3 style="margin:14px 0 7px">Costo mensual de un piloto</h3><div class="table-wrap" style="margin-top:12px"><table style="min-width:0"><tbody><tr><td>API Java + servidor</td><td style="text-align:right;color:white">US$ 35</td></tr><tr><td>Base de datos</td><td style="text-align:right;color:white">US$ 40</td></tr><tr><td>Almacenamiento y logs</td><td style="text-align:right;color:white">US$ 15</td></tr><tr><td>Monitoreo y respaldo</td><td style="text-align:right;color:white">US$ 10</td></tr><tr><th>Total estimado</th><th style="text-align:right;color:var(--green)">US$ 100/mes</th></tr></tbody></table></div><p class="small" style="margin:10px 0 0">Estimación orientativa para baja escala; debe cotizarse con el proveedor elegido.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt faq">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Preguntas guía</div><h2>Decisiones explicadas</h2><p>Respuestas breves para acompañar la propuesta del trabajo final.</p></div></div>
+        <details open><summary>1. ¿Cómo mejora la IA la personalización?</summary><p>Aprende patrones del historial de cada usuario y combina esos patrones con atributos de las películas. Así deja de recomendar únicamente lo más popular y puede ordenar títulos según la probabilidad de aceptación de un perfil concreto.</p></details>
+        <details><summary>2. ¿Filtrado colaborativo o análisis de contenido?</summary><p>El colaborativo aprovecha usuarios con gustos parecidos, pero enfrenta el problema de usuarios o películas nuevas. El análisis de contenido funciona desde el primer momento con géneros y metadata. Una solución híbrida es más robusta: el modelo del notebook aporta la predicción y las características aportan explicación y cobertura.</p></details>
+        <details><summary>3. ¿Cómo se implementa el árbol de decisiones?</summary><p>Se construye una matriz de variables, se divide en entrenamiento y prueba, y se entrena un árbol con profundidad controlada. Cada nodo evalúa una condición y conduce a una hoja que estima la clase o probabilidad de preferencia.</p></details>
+        <details><summary>4. ¿Cómo ayuda la recursividad?</summary><p>Permite recorrer el árbol de decisiones y estructuras jerárquicas de recomendaciones con una función reutilizable. La condición de parada es llegar a una hoja o alcanzar el número máximo de recomendaciones.</p></details>
+        <details><summary>5. ¿Qué métricas evalúan el éxito?</summary><p>Para el modelo: accuracy, precision, recall, F1 y ROC-AUC. Para el producto: CTR, tasa de reproducción, minutos vistos, finalización, diversidad, satisfacción y retención. La comparación debe realizarse contra la línea base mediante un piloto controlado.</p></details>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><div class="kicker">Evidencia de usuario</div><h2>Medir satisfacción también es parte del modelo</h2><p>Este formulario demuestra cómo recoger la señal que alimenta futuras iteraciones del recomendador.</p></div></div>
+        <div class="survey">
+          <form class="card" id="surveyForm">
+            <h3>Encuesta rápida</h3><label class="small" for="surveyMovie">Película recomendada evaluada</label><select id="surveyMovie" style="width:100%;margin:7px 0 14px;padding:11px;background:#0c121d;color:white;border:1px solid var(--line);border-radius:9px"></select><div class="small">¿Qué tan relevante fue?</div><div class="rating" id="ratingButtons" aria-label="Puntuación de satisfacción"></div><label class="small" for="comment">Comentario opcional</label><input id="comment" type="text" placeholder="Me gustó porque..." style="width:100%;margin:7px 0 14px;padding:11px;background:#0c121d;color:white;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" type="submit">Registrar evaluación</button><span id="surveyMessage" class="small" style="margin-left:10px"></span>
+          </form>
+          <div class="card result-box"><div><strong id="surveyScore">--</strong><span class="small">satisfacción promedio del piloto</span><p class="small" style="margin:12px 0 0">Ejemplo visual: los datos reales se calcularían con las respuestas almacenadas.</p></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="trailerModal" hidden role="dialog" aria-modal="true" aria-labelledby="trailerTitle">
+    <div class="modal-backdrop" data-close-trailer></div>
+    <div class="modal-card">
+      <button class="modal-close" id="closeTrailer" type="button" aria-label="Cerrar tráiler">×</button>
+      <div id="trailerContent" class="trailer-status">Buscando tráiler oficial...</div>
+      <h3 id="trailerTitle" style="margin:14px 0 0"></h3>
+      <p class="small" style="margin:4px 0 0">Video incrustado desde YouTube mediante la información de TMDB.</p>
+      <h4 class="related-title">También te podrían interesar</h4>
+      <div id="relatedMovies" class="related-row"><span class="small">Cargando recomendaciones...</span></div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container footer-line"><span>StreamFlix · Propuesta académica de recomendación personalizada</span><span>IA · Machine Learning · Java · Recursividad</span></div></footer>
+
+  <script src="config.js"></script>
+  <script>
+    const movies = [
+      { title: "Interestelar", year: 2014, rating: 8.6, runtime: 169, genres: ["Ciencia ficción", "Drama"], color: "linear-gradient(135deg,#162c59,#8a4165)" },
+      { title: "El origen", year: 2010, rating: 8.8, runtime: 148, genres: ["Ciencia ficción", "Acción"], color: "linear-gradient(135deg,#173d54,#c06c43)" },
+      { title: "Parásitos", year: 2019, rating: 8.5, runtime: 132, genres: ["Drama", "Suspenso"], color: "linear-gradient(135deg,#173b38,#a57a52)" },
+      { title: "Mad Max: Fury Road", year: 2015, rating: 8.1, runtime: 120, genres: ["Acción", "Aventura"], color: "linear-gradient(135deg,#6c241d,#eda345)" },
+      { title: "El viaje de Chihiro", year: 2001, rating: 8.6, runtime: 125, genres: ["Animación", "Fantasía"], color: "linear-gradient(135deg,#234a5d,#9c6e9d)" },
+      { title: "El gran hotel Budapest", year: 2014, rating: 8.1, runtime: 100, genres: ["Comedia", "Drama"], color: "linear-gradient(135deg,#51295a,#e79b73)" },
+      { title: "Matrix", year: 1999, rating: 8.7, runtime: 136, genres: ["Ciencia ficción", "Acción"], color: "linear-gradient(135deg,#0b453f,#54b58a)" },
+      { title: "Knives Out", year: 2019, rating: 8.0, runtime: 130, genres: ["Misterio", "Comedia"], color: "linear-gradient(135deg,#241e46,#af4a67)" },
+      { title: "Coco", year: 2017, rating: 8.4, runtime: 105, genres: ["Animación", "Familia"], color: "linear-gradient(135deg,#64321c,#e7a63f)" },
+      { title: "Pulp Fiction", year: 1994, rating: 8.9, runtime: 154, genres: ["Crimen", "Drama"], color: "linear-gradient(135deg,#3e1a20,#d4773f)" },
+      { title: "La llegada", year: 2016, rating: 8.0, runtime: 116, genres: ["Ciencia ficción", "Drama"], color: "linear-gradient(135deg,#263f53,#8a9caf)" },
+      { title: "Spider-Man: Un nuevo universo", year: 2018, rating: 8.4, runtime: 117, genres: ["Animación", "Acción"], color: "linear-gradient(135deg,#162862,#d23a46)" }
+    ];
+    const genres = ["Acción", "Aventura", "Ciencia ficción", "Drama", "Animación", "Comedia", "Misterio", "Crimen", "Fantasía"];
+    let selectedGenres = ["Ciencia ficción", "Drama"];
+    let selectedRating = 0;
+    const BACKEND_URL = window.STREAMFLIX_CONFIG?.BACKEND_URL || 'http://localhost:8080';
+    const MODEL_API_URL = window.STREAMFLIX_CONFIG?.MODEL_API_URL || 'http://127.0.0.1:8090';
+    let tmdbConnected = false;
+    let tmdbCatalog = [];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+    }
+    function poster(movie, compact = false) {
+      const image = movie.poster_path ? `background-image:linear-gradient(0deg, rgba(0,0,0,.78), transparent 60%),url('https://image.tmdb.org/t/p/w500${encodeURI(movie.poster_path)}');background-size:cover;background-position:center` : `--poster:${movie.color}`;
+      const play = movie.id ? '<span class="poster-play">▶ Tráiler</span>' : '';
+      return `<div class="poster" style="${image}">${play}<span class="poster-code">${escapeHtml(movie.year || 'TMDB')}</span><span class="poster-title">${escapeHtml(movie.title)}</span></div>`;
+    }
+    function movieCard(movie) {
+      return `<article class="movie-card" data-title="${escapeHtml(movie.title.toLowerCase())}" data-movie-id="${escapeHtml(movie.id || '')}" data-movie-title="${escapeHtml(movie.title)}">${poster(movie)}<div class="movie-info"><h3>${escapeHtml(movie.title)}</h3><div class="movie-meta"><span>${escapeHtml(movie.year || 'Sin año')} · ${escapeHtml(movie.runtime || '—')} min</span><span class="stars">★ ${escapeHtml(movie.rating ?? '—')}</span></div></div></article>`;
+    }
+    function renderCatalog(list = movies.slice(0, 6)) { document.querySelector('#catalog').innerHTML = list.map(movieCard).join(''); }
+    function renderGenres() {
+      document.querySelector('#genres').innerHTML = genres.map(g => `<button class="genre ${selectedGenres.includes(g) ? 'selected' : ''}" data-genre="${g}">${g}</button>`).join('');
+      document.querySelectorAll('.genre').forEach(btn => btn.addEventListener('click', () => { const g = btn.dataset.genre; selectedGenres = selectedGenres.includes(g) ? selectedGenres.filter(x => x !== g) : [...selectedGenres, g]; renderGenres(); recommend(); }));
+    }
+    function recursiveDecision(node, profile, trace = []) {
+      trace.push(node.label);
+      if (!node.test || !node.yes || !node.no) return trace;
+      const branch = node.test(profile) ? node.yes : node.no;
+      return recursiveDecision(branch, profile, trace);
+    }
+    const decisionTree = { label: '¿Eligió géneros de ciencia ficción?', test: p => p.genres.includes('Ciencia ficción'), yes: { label: 'Priorizar coincidencia de género', test: p => p.runtime >= 125, yes: { label: 'Preferir películas largas con valoración alta' }, no: { label: 'Preferir películas ágiles con valoración alta' } }, no: { label: '¿La duración preferida supera 125 min?', test: p => p.runtime >= 125, yes: { label: 'Explorar dramas y aventuras extensas' }, no: { label: 'Explorar títulos compactos y populares' } } };
+    function recommend() {
+      const runtime = Number(document.querySelector('#runtime').value);
+      const minRating = Number(document.querySelector('#minRating').value);
+      const profile = { genres: selectedGenres, runtime };
+      const recommendationSource = tmdbCatalog.length ? tmdbCatalog : movies;
+      const ranked = recommendationSource.map(movie => {
+        const hasGenres = Array.isArray(movie.genres) && movie.genres.length > 0;
+        const genreMatch = hasGenres ? movie.genres.filter(g => selectedGenres.includes(g)).length / Math.max(1, selectedGenres.length) : 0.38;
+        const numericRuntime = Number(movie.runtime);
+        const durationMatch = Number.isFinite(numericRuntime) ? Math.max(0, 1 - Math.abs(numericRuntime - runtime) / 120) : 0.65;
+        const numericRating = Number(movie.rating);
+        const quality = Number.isFinite(numericRating) ? Math.max(0, (numericRating - minRating + 2) / 4) : 0.55;
+        const score = Math.min(99, Math.round((genreMatch * .52 + durationMatch * .18 + quality * .30) * 100));
+        const matchedGenres = hasGenres ? movie.genres.filter(g => selectedGenres.includes(g)) : [];
+        const reason = matchedGenres.length ? `Coincide con ${matchedGenres.join(' y ')}` : (tmdbCatalog.length ? 'Título destacado cargado desde TMDB' : `Complementa tu perfil con ${movie.genres[0]}`);
+        return { movie, score, reason };
+      }).sort((a, b) => b.score - a.score).slice(0, 6);
+      document.querySelector('#profileName').textContent = `#${document.querySelector('#userId').value || '1'}`;
+      document.querySelector('#confidence').textContent = `Confianza ${Math.max(62, Math.min(94, ranked[0].score + 12))}%`;
+      document.querySelector('#recommendations').innerHTML = ranked.map(({ movie, score, reason }) => `<article class="rec-card" data-movie-id="${escapeHtml(movie.id || '')}" data-movie-title="${escapeHtml(movie.title)}">${poster(movie, true)}<h3 class="rec-title">${escapeHtml(movie.title)}</h3><div class="rec-reason">${escapeHtml(reason)}</div><div class="score-line"><span style="width:${score}%"></span></div><div class="movie-meta" style="margin-top:6px"><span>Relevancia</span><strong>${score}%</strong></div></article>`).join('');
+      document.querySelector('#trace').innerHTML = `<strong>Ruta recursiva:</strong> ${recursiveDecision(decisionTree, profile).join(' <span style="color:var(--accent)">→</span> ')}`;
+      const surveyMovie = document.querySelector('#surveyMovie');
+      surveyMovie.innerHTML = ranked.map(({ movie }) => `<option>${movie.title}</option>`).join('');
+      updateModelPrediction(ranked[0]?.movie);
+    }
+    async function updateModelPrediction(movie) {
+      const status = document.querySelector('#modelStatus');
+      if (!movie) return;
+      status.textContent = 'Modelo IA: calculando predicción...';
+      try {
+        const response = await fetch(`${MODEL_API_URL}/api/modelo/predecir`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: document.querySelector('#userId').value || '1',
+            runtime: Number.isFinite(Number(movie.runtime)) ? Number(movie.runtime) : Number(document.querySelector('#runtime').value),
+            popularity: Number.isFinite(Number(movie.popularity)) ? Number(movie.popularity) : 15,
+            vote_average: Number.isFinite(Number(movie.rating)) ? Number(movie.rating) : 7,
+            release_year: Number(movie.year) || new Date().getFullYear(),
+            genres: selectedGenres.map(genre => modelGenreNames[genre]).filter(Boolean)
+          })
+        });
+        if (!response.ok) throw new Error('API no disponible');
+        const result = await response.json();
+        status.className = 'small';
+        status.innerHTML = `Modelo IA: <strong style="color:var(--green)">${escapeHtml(result.etiqueta)}</strong> · probabilidad ${Math.round(result.probabilidad_positiva * 100)}%`;
+      } catch (error) {
+        status.className = 'small';
+        status.textContent = 'Modelo IA: inicia la API Python en el puerto 8090.';
+      }
+    }
+    document.querySelector('#runtime').addEventListener('input', e => { document.querySelector('#runtimeValue').textContent = e.target.value; recommend(); });
+    document.querySelector('#minRating').addEventListener('input', e => { document.querySelector('#ratingValue').textContent = Number(e.target.value).toFixed(1); recommend(); });
+    document.querySelector('#recommendBtn').addEventListener('click', () => {
+      const button = document.querySelector('#recommendBtn');
+      const status = document.querySelector('#recommendStatus');
+      button.disabled = true;
+      button.textContent = 'Actualizando...';
+      status.textContent = 'Aplicando duración, valoración y géneros seleccionados...';
+      recommend();
+      window.setTimeout(() => {
+        button.disabled = false;
+        button.textContent = 'Actualizar recomendaciones';
+        status.textContent = 'Recomendaciones actualizadas.';
+      }, 350);
+    });
+    async function tmdbRequest(path, params = {}) {
+      const query = new URLSearchParams(params);
+      const response = await fetch(`${BACKEND_URL}${path}?${query}`);
+      if (!response.ok) throw new Error(`La API local respondió con ${response.status}. ¿Está iniciada?`);
+      return response.json();
+    }
+    const tmdbGenreNames = {
+      28: 'Acción', 12: 'Aventura', 16: 'Animación', 35: 'Comedia', 80: 'Crimen',
+      99: 'Documental', 18: 'Drama', 10751: 'Familia', 14: 'Fantasía', 36: 'Historia',
+      27: 'Terror', 10402: 'Música', 9648: 'Misterio', 10749: 'Romance',
+      878: 'Ciencia ficción', 10770: 'TV', 53: 'Suspenso', 10752: 'Guerra', 37: 'Western'
+    };
+    const tmdbGenreIds = {
+      "Acción": 28, "Aventura": 12, "Ciencia ficción": 878, "Drama": 18,
+      "Animación": 16, "Comedia": 35, "Misterio": 9648, "Crimen": 80, "Fantasía": 14
+    };
+    const modelGenreNames = {
+      "Acción": "Action", "Aventura": "Adventure", "Ciencia ficción": "Science Fiction",
+      "Drama": "Drama", "Animación": "Animation", "Comedia": "Comedy",
+      "Misterio": "Mystery", "Crimen": "Crime", "Fantasía": "Fantasy"
+    };
+    function normalizeTmdbMovie(movie) {
+      const genreIds = Array.isArray(movie.genre_ids) ? movie.genre_ids : [];
+      const mappedGenres = genreIds.map(id => tmdbGenreNames[id]).filter(name => genres.includes(name));
+      return {
+        id: movie.id,
+        title: movie.title || movie.original_title || 'Sin título',
+        year: movie.release_date ? movie.release_date.slice(0, 4) : '—',
+        rating: movie.vote_average ? movie.vote_average.toFixed(1) : '—',
+        runtime: Number.isFinite(Number(movie.runtime)) ? Number(movie.runtime) : '—',
+        popularity: Number(movie.popularity) || 0,
+        genres: mappedGenres,
+        poster_path: movie.poster_path,
+        color: 'linear-gradient(135deg,#263759,#9a334f)'
+      };
+    }
+    async function loadTmdb(path, params = {}, statusText = 'Cargando contenido desde TMDB...') {
+      const status = document.querySelector('#tmdbStatus');
+      status.className = 'status'; status.textContent = statusText;
+      try {
+        const data = await tmdbRequest(path, params);
+        tmdbCatalog = (data.results || []).filter(movie => movie.poster_path).slice(0, 20).map(normalizeTmdbMovie);
+        renderCatalog(tmdbCatalog);
+        recommend();
+        status.className = 'status ok'; status.textContent = `Conectado: ${tmdbCatalog.length} títulos cargados desde TMDB.`;
+        return true;
+      } catch (error) {
+        status.className = 'status error'; status.textContent = error.message || 'No se pudo consultar TMDB.';
+        return false;
+      }
+    }
+    async function loadTmdbCatalog() {
+      const status = document.querySelector('#tmdbStatus');
+      status.className = 'status';
+      status.textContent = 'Cargando más películas desde TMDB...';
+      try {
+        const requests = [1, 2, 3].map(page => tmdbRequest('/api/peliculas/tendencia', { page }));
+        genres.forEach(genre => {
+          requests.push(tmdbRequest('/api/peliculas/genero', { genre: tmdbGenreIds[genre], page: 1 }));
+        });
+        const pages = await Promise.all(requests);
+        const unique = new Map();
+        pages.flatMap(data => data.results || []).forEach(movie => {
+          if (movie.poster_path && !unique.has(movie.id)) unique.set(movie.id, normalizeTmdbMovie(movie));
+        });
+        tmdbCatalog = [...unique.values()];
+        renderCatalog(tmdbCatalog);
+        recommend();
+        await enrichTmdbCatalog();
+        recommend();
+        status.className = 'status ok';
+        status.textContent = `Conectado: ${tmdbCatalog.length} títulos cargados desde TMDB.`;
+        return true;
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = error.message || 'No se pudo consultar TMDB.';
+        return false;
+      }
+    }
+    async function enrichTmdbCatalog() {
+      const status = document.querySelector('#tmdbStatus');
+      status.textContent = `Cargando duración de ${tmdbCatalog.length} películas...`;
+      for (let i = 0; i < tmdbCatalog.length; i += 8) {
+        const batch = tmdbCatalog.slice(i, i + 8);
+        await Promise.all(batch.map(async movie => {
+          try {
+            const detail = await tmdbRequest('/api/peliculas/detalle', { id: movie.id });
+            if (Number.isFinite(Number(detail.runtime)) && Number(detail.runtime) > 0) movie.runtime = Number(detail.runtime);
+            if (Array.isArray(detail.genres) && detail.genres.length) {
+              movie.genres = detail.genres.map(item => item.name).filter(name => genres.includes(name));
+            }
+          } catch (_) {
+            // Si un detalle falla, la película conserva sus datos del listado.
+          }
+        }));
+        status.textContent = `Cargando duración: ${Math.min(i + batch.length, tmdbCatalog.length)}/${tmdbCatalog.length}`;
+      }
+      renderCatalog(tmdbCatalog);
+    }
+    document.querySelector('#searchInput').addEventListener('input', async e => {
+      const q = e.target.value.trim();
+      if (tmdbConnected && q.length >= 2) { await loadTmdb('/api/peliculas/buscar', { q }, `Buscando “${q}” en TMDB...`); return; }
+      const localList = q ? movies.filter(m => m.title.toLowerCase().includes(q.toLowerCase())) : movies.slice(0, 6);
+      renderCatalog(localList);
+    });
+    function closeTrailer() {
+      document.querySelector('#trailerModal').hidden = true;
+      document.querySelector('#trailerContent').replaceChildren();
+      document.querySelector('#relatedMovies').replaceChildren();
+    }
+    function renderRelated(moviesToRender) {
+      const container = document.querySelector('#relatedMovies');
+      if (!moviesToRender.length) { container.innerHTML = '<span class="small">No encontramos recomendaciones para este título.</span>'; return; }
+      container.innerHTML = moviesToRender.map(movie => `<article class="related-card" data-movie-id="${escapeHtml(movie.id)}" data-movie-title="${escapeHtml(movie.title)}">${poster(movie, true)}<h4>${escapeHtml(movie.title)}</h4></article>`).join('');
+    }
+    async function loadRelated(id) {
+      const container = document.querySelector('#relatedMovies');
+      container.innerHTML = '<span class="small">Cargando recomendaciones...</span>';
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/peliculas/recomendadas?id=${encodeURIComponent(id)}`);
+        if (!response.ok) throw new Error('No se pudieron cargar recomendaciones.');
+        const data = await response.json();
+        renderRelated((data.results || []).filter(movie => movie.poster_path).slice(0, 10).map(normalizeTmdbMovie));
+      } catch (error) {
+        container.innerHTML = '<span class="small">No se pudieron cargar recomendaciones relacionadas.</span>';
+      }
+    }
+    async function openTrailer(id, title) {
+      const modal = document.querySelector('#trailerModal');
+      const content = document.querySelector('#trailerContent');
+      document.querySelector('#trailerTitle').textContent = title;
+      modal.hidden = false;
+      content.className = 'trailer-status';
+      content.textContent = 'Buscando tráiler oficial...';
+      loadRelated(id);
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/peliculas/trailer?id=${encodeURIComponent(id)}`);
+        if (!response.ok) throw new Error('No se pudo consultar el tráiler.');
+        const data = await response.json();
+        const videos = (data.results || []).filter(video => video.site === 'YouTube' && video.key);
+        const ordered = videos.sort((a, b) => Number(Boolean(b.official)) - Number(Boolean(a.official)) || (a.type === 'Trailer' ? -1 : 1));
+        if (!ordered.length) {
+          content.textContent = 'No hay un tráiler oficial disponible para esta película.';
+          return;
+        }
+        const frame = document.createElement('iframe');
+        frame.className = 'trailer-frame';
+        frame.src = `https://www.youtube.com/embed/${encodeURIComponent(ordered[0].key)}?autoplay=1&rel=0`;
+        frame.title = `Tráiler de ${title}`;
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        frame.allowFullscreen = true;
+        content.className = '';
+        content.replaceChildren(frame);
+      } catch (error) {
+        content.textContent = 'No se pudo cargar el tráiler. Verifica que la API Java esté activa.';
+      }
+    }
+    function handleTrailerClick(event) {
+      const card = event.target.closest('[data-movie-id]');
+      if (card && card.dataset.movieId) openTrailer(card.dataset.movieId, card.dataset.movieTitle);
+    }
+    document.querySelector('#catalog').addEventListener('click', handleTrailerClick);
+    document.querySelector('#recommendations').addEventListener('click', handleTrailerClick);
+    document.querySelector('#relatedMovies').addEventListener('click', handleTrailerClick);
+    document.querySelector('#closeTrailer').addEventListener('click', closeTrailer);
+    document.querySelector('[data-close-trailer]').addEventListener('click', closeTrailer);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTrailer(); });
+    document.querySelector('#ratingButtons').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-rating="${n}" aria-label="${n} de 5">${n}</button>`).join('');
+    document.querySelectorAll('#ratingButtons button').forEach(btn => btn.addEventListener('click', () => { selectedRating = Number(btn.dataset.rating); document.querySelectorAll('#ratingButtons button').forEach(b => b.classList.toggle('selected', Number(b.dataset.rating) <= selectedRating)); }));
+    document.querySelector('#surveyForm').addEventListener('submit', e => { e.preventDefault(); if (!selectedRating) { document.querySelector('#surveyMessage').textContent = 'Selecciona una puntuación.'; return; } document.querySelector('#surveyScore').textContent = `${selectedRating}.0 / 5`; document.querySelector('#surveyMessage').textContent = 'Evaluación registrada en la demo.'; });
+    renderCatalog(); renderGenres(); recommend();
+    loadTmdbCatalog().then(ok => { tmdbConnected = ok; });
+  </script>
+</body>
+</html>

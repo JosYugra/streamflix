@@ -231,9 +231,8 @@
       <a class="brand" href="#inicio" aria-label="StreamFlix inicio"><span class="brand-mark">S</span>stream<span>flix</span></a>
       <nav class="nav-links" aria-label="Navegación principal">
         <a class="active" href="#inicio">Inicio</a>
+        <a href="#catalogo">Catálogo</a>
         <a href="#recomendador">Para ti</a>
-        <a href="#evidencia">Evidencia</a>
-        <a href="#propuesta">Propuesta</a>
       </nav>
       <div class="nav-spacer"></div>
       <label class="search" aria-label="Buscar película"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Buscar títulos..." autocomplete="off"></label>
@@ -246,35 +245,13 @@
       <div class="container hero-content">
         <div class="eyebrow">Sistema de recomendación inteligente</div>
         <h1>Historias elegidas para ti.</h1>
-        <p>Propuesta de solución para StreamFlix: combinar historial de calificaciones, características de películas y un árbol de decisión para transformar un catálogo general en una experiencia personalizada.</p>
+        <p>StreamFlix combina historial de calificaciones, características de películas y un árbol de decisión para transformar un catálogo general en una experiencia personalizada.</p>
         <div class="hero-meta"><span class="pill">IA aplicada</span><span class="pill">Árbol de decisión</span><span class="pill">Validación cruzada</span><span class="pill">Demo académica</span></div>
-        <div class="actions"><a class="btn btn-primary" href="#recomendador">Probar recomendador</a><a class="btn btn-ghost" href="#propuesta">Ver propuesta</a></div>
+        <div class="actions"><a class="btn btn-primary" href="#recomendador">Probar recomendador</a><a class="btn btn-ghost" href="#catalogo">Explorar catálogo</a></div>
       </div>
     </section>
 
-    <section id="evidencia" class="section">
-      <div class="container">
-        <div class="section-head"><div><div class="kicker">Datos del prototipo</div><h2>La evidencia detrás de la experiencia</h2><p>Resultados obtenidos al ejecutar el notebook con el archivo archive.zip del proyecto.</p></div><span class="tag">MovieLens + metadata</span></div>
-        <div class="grid-4">
-          <article class="card stat"><div class="stat-number">100,004</div><div class="stat-label">Calificaciones procesadas</div><div class="stat-note">Datos preparados</div></article>
-          <article class="card stat"><div class="stat-number">66.61%</div><div class="stat-label">Accuracy en prueba</div><div class="stat-note">Hold-out 20%</div></article>
-          <article class="card stat"><div class="stat-number">70.93%</div><div class="stat-label">ROC-AUC en cross-validation</div><div class="stat-note">5 particiones estratificadas</div></article>
-          <article class="card stat"><div class="stat-number">20</div><div class="stat-label">Géneros codificados</div><div class="stat-note">MultiLabelBinarizer</div></article>
-        </div>
-        <div class="grid-3" style="margin-top:16px">
-          <article class="card"><span class="tag">Clasificación</span><h3 style="margin:14px 0 7px">¿Qué predice?</h3><p class="small">La probabilidad de que una calificación sea positiva: clase 1 si <code>rating ≥ 4.0</code> y clase 0 en caso contrario.</p></article>
-          <article class="card"><span class="tag">Variables</span><h3 style="margin:14px 0 7px">¿Con qué información?</h3><p class="small">Usuario, duración, popularidad, valoración media, año de estreno y géneros de la película.</p></article>
-          <article class="card"><span class="tag">Resultado</span><h3 style="margin:14px 0 7px">¿Cómo se evalúa?</h3><p class="small">Accuracy, precision, recall, F1, ROC-AUC, matriz de confusión y validación cruzada.</p></article>
-        </div>
-        <div class="grid-3" style="margin-top:16px">
-          <article class="card"><span class="tag">Patrón</span><h3 style="margin:14px 0 7px">Clases relativamente equilibradas</h3><p class="small">El conjunto preparado contiene 51.57% de calificaciones positivas y 48.44% no positivas. La estratificación conserva esta proporción en entrenamiento y prueba.</p></article>
-          <article class="card"><span class="tag">Correlación a explorar</span><h3 style="margin:14px 0 7px">Calidad percibida</h3><p class="small">La valoración media y la popularidad pueden aportar señales útiles junto con el género. Se usan como variables predictoras, no como prueba de causalidad.</p></article>
-          <article class="card"><span class="tag">Riesgo</span><h3 style="margin:14px 0 7px">Nuevos usuarios</h3><p class="small">El problema de cold start se aborda con contenido y popularidad iniciales; después, las calificaciones del usuario permiten personalizar el perfil.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section alt">
+    <section id="catalogo" class="section alt">
       <div class="container">
         <div class="section-head"><div><div class="kicker">Catálogo de ejemplo</div><h2>Películas para descubrir</h2><p>Tarjetas visuales inspiradas en una plataforma de streaming. Puedes cargar portadas y títulos reales desde TMDB.</p></div></div>
         <div class="card tmdb-connect">
@@ -305,61 +282,6 @@
             <div class="trace" id="trace"><strong>Ruta explicable:</strong> selecciona preferencias para ver cómo avanza la función recursiva por la estructura de decisión.</div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="propuesta" class="section alt">
-      <div class="container">
-        <div class="section-head"><div><div class="kicker">Propuesta de solución</div><h2>Del historial a la recomendación</h2><p>Arquitectura planteada para responder al caso práctico y mantener separadas la interfaz, el modelo y los datos.</p></div></div>
-        <div class="flow">
-          <article class="flow-step"><div class="flow-num">01 / DATOS</div><h3>Recolectar</h3><p>Ratings, usuarios, películas, géneros, año, duración y popularidad.</p></article>
-          <article class="flow-step"><div class="flow-num">02 / PREPARAR</div><h3>Limpiar y unir</h3><p>Normalizar IDs, tratar faltantes y conectar ratings con metadata.</p></article>
-          <article class="flow-step"><div class="flow-num">03 / APRENDER</div><h3>Entrenar árbol</h3><p>Clasificar preferencia positiva con preprocesamiento dentro del pipeline.</p></article>
-          <article class="flow-step"><div class="flow-num">04 / RECOMENDAR</div><h3>Ordenar catálogo</h3><p>Combinar probabilidad, similitud de contenido y diversidad.</p></article>
-          <article class="flow-step"><div class="flow-num">05 / MEDIR</div><h3>Retroalimentar</h3><p>Calificaciones y encuestas actualizan el perfil del usuario.</p></article>
-        </div>
-        <div class="grid-2" style="margin-top:18px">
-          <article class="card"><h3>Recursividad aplicada</h3><p class="small">La navegación por un árbol de reglas puede implementarse con una función recursiva: recibe un nodo, evalúa la condición y continúa hacia el hijo izquierdo o derecho hasta llegar a una hoja. En esta demo, la misma idea genera la ruta explicable que acompaña cada recomendación.</p><div class="trace" style="margin-top:12px"><code>evaluar(nodo, perfil) → evaluar(hijo, perfil) → hoja</code></div></article>
-          <article class="card"><h3>Puente con Java</h3><p class="small">El notebook sirve como prototipo y evidencia de rendimiento. Para el entregable del curso, la interfaz HTML puede consumir un servicio Java/Spring Boot que cargue el modelo equivalente, consulte la base de datos y responda con recomendaciones en JSON.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><span class="tag">HTML/CSS/JS</span><span class="tag">Java API</span><span class="tag">Base de datos</span></div></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><div class="kicker">Validación y comparación</div><h2>Cómo demostrar la factibilidad</h2><p>Los valores del modelo provienen del prototipo; satisfacción y tiempo de visualización deben medirse con un piloto A/B.</p></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Indicador</th><th>Sistema actual</th><th>Propuesta StreamFlix</th><th>Cómo se obtiene</th></tr></thead>
-            <tbody>
-              <tr><td>Personalización</td><td>Ranking general</td><td class="check">Perfil + contenido + modelo</td><td>Comparar diversidad y relevancia por usuario</td></tr>
-              <tr><td>Accuracy de clasificación</td><td>No disponible</td><td class="check">66.61% en prueba</td><td>Hold-out estratificado 20%</td></tr>
-              <tr><td>ROC-AUC</td><td>No disponible</td><td class="check">70.93% en CV</td><td>StratifiedKFold de 5 particiones</td></tr>
-              <tr><td>Satisfacción</td><td>Medir línea base</td><td>Meta: aumentar valoración media</td><td>Encuesta de 1 a 5 + rating observado</td></tr>
-              <tr><td>Tiempo de visualización</td><td>Medir línea base</td><td>Meta: aumentar minutos relevantes</td><td>Minutos vistos, finalización y abandono</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="grid-3" style="margin-top:18px">
-          <article class="card"><h3>Infraestructura</h3><p class="small">API Java, servicio de inferencia, base de datos de usuarios y catálogo, almacenamiento de eventos, caché de recomendaciones y monitoreo.</p></article>
-          <article class="card"><h3>Costos referenciales</h3><p class="small">Para un piloto: servidor de aplicación, base de datos administrada, almacenamiento y observabilidad. El monto final depende de usuarios, región y proveedor.</p></article>
-          <article class="card"><h3>Escalabilidad</h3><p class="small">Separar entrenamiento batch de inferencia online, cachear resultados y reentrenar con una frecuencia definida según el volumen de nuevas calificaciones.</p></article>
-        </div>
-        <div class="grid-2" style="margin-top:18px">
-          <article class="card"><span class="tag">Referentes del sector</span><h3 style="margin:14px 0 7px">Casos de éxito que orientan la propuesta</h3><p class="small"><strong>Netflix:</strong> combina historial, contexto y contenido para ordenar su catálogo. <strong>YouTube:</strong> personaliza el feed con señales de interacción. <strong>Spotify:</strong> mezcla preferencias, similitud de contenido y comportamiento de escucha. StreamFlix toma estas ideas como referencia conceptual, sin afirmar que este prototipo replique sus sistemas internos.</p></article>
-          <article class="card"><span class="tag">Supuesto académico</span><h3 style="margin:14px 0 7px">Costo mensual de un piloto</h3><div class="table-wrap" style="margin-top:12px"><table style="min-width:0"><tbody><tr><td>API Java + servidor</td><td style="text-align:right;color:white">US$ 35</td></tr><tr><td>Base de datos</td><td style="text-align:right;color:white">US$ 40</td></tr><tr><td>Almacenamiento y logs</td><td style="text-align:right;color:white">US$ 15</td></tr><tr><td>Monitoreo y respaldo</td><td style="text-align:right;color:white">US$ 10</td></tr><tr><th>Total estimado</th><th style="text-align:right;color:var(--green)">US$ 100/mes</th></tr></tbody></table></div><p class="small" style="margin:10px 0 0">Estimación orientativa para baja escala; debe cotizarse con el proveedor elegido.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section alt faq">
-      <div class="container">
-        <div class="section-head"><div><div class="kicker">Preguntas guía</div><h2>Decisiones explicadas</h2><p>Respuestas breves para acompañar la propuesta del trabajo final.</p></div></div>
-        <details open><summary>1. ¿Cómo mejora la IA la personalización?</summary><p>Aprende patrones del historial de cada usuario y combina esos patrones con atributos de las películas. Así deja de recomendar únicamente lo más popular y puede ordenar títulos según la probabilidad de aceptación de un perfil concreto.</p></details>
-        <details><summary>2. ¿Filtrado colaborativo o análisis de contenido?</summary><p>El colaborativo aprovecha usuarios con gustos parecidos, pero enfrenta el problema de usuarios o películas nuevas. El análisis de contenido funciona desde el primer momento con géneros y metadata. Una solución híbrida es más robusta: el modelo del notebook aporta la predicción y las características aportan explicación y cobertura.</p></details>
-        <details><summary>3. ¿Cómo se implementa el árbol de decisiones?</summary><p>Se construye una matriz de variables, se divide en entrenamiento y prueba, y se entrena un árbol con profundidad controlada. Cada nodo evalúa una condición y conduce a una hoja que estima la clase o probabilidad de preferencia.</p></details>
-        <details><summary>4. ¿Cómo ayuda la recursividad?</summary><p>Permite recorrer el árbol de decisiones y estructuras jerárquicas de recomendaciones con una función reutilizable. La condición de parada es llegar a una hoja o alcanzar el número máximo de recomendaciones.</p></details>
-        <details><summary>5. ¿Qué métricas evalúan el éxito?</summary><p>Para el modelo: accuracy, precision, recall, F1 y ROC-AUC. Para el producto: CTR, tasa de reproducción, minutos vistos, finalización, diversidad, satisfacción y retención. La comparación debe realizarse contra la línea base mediante un piloto controlado.</p></details>
       </div>
     </section>
 
